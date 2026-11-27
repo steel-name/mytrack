@@ -8,5 +8,5 @@ enabled = true
 [[d1_databases]]
 binding = "DB"
 database_name = "mytrack-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "cafc7cd7-42b2-4409-b790-3b7e279820e6"
 migrations_dir = "migrations"

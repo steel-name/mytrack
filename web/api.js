@@ -1,6 +1,6 @@
 export class ApiClient {
   constructor() {
-    this.baseUrl = localStorage.getItem("mytrack_api_url") || "http://127.0.0.1:8787";
+    this.baseUrl = localStorage.getItem("mytrack_api_url") || "https://mytrack-api.mytrack-backend.workers.dev";
     this.token = localStorage.getItem("mytrack_user_token") || "";
   }
 

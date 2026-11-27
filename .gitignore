@@ -17,3 +17,8 @@ Thumbs.db
 *.aab
 .gradle/
 local.properties
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
