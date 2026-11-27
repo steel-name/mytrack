@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYTRACK — Multi-Device Location Dashboard</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Auth View -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand">
+        <h1>MYTRACK</h1>
+        <p>Multi-Device Personal Location Monitoring</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button id="tab-login" class="tab active" type="button">Sign In</button>
+        <button id="tab-register" class="tab" type="button">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="stack">
+        <label id="name-field" class="field hidden">
+          <span>Full Name</span>
+          <input id="auth-name" type="text" placeholder="Your name" autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input id="auth-email" type="email" required placeholder="you@example.com" autocomplete="email" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="auth-password" type="password" required minlength="8" placeholder="Minimum 8 characters" autocomplete="current-password" />
+        </label>
+        <label class="field">
+          <span>API Base URL</span>
+          <input id="api-base-url" type="url" required value="http://127.0.0.1:8787" />
+        </label>
+        <p id="auth-error" class="error-text hidden"></p>
+        <button id="auth-submit" class="btn btn-primary" type="submit">Sign In</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Dashboard View -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h1 class="logo">MYTRACK</h1>
+          <span id="user-email" class="muted small"></span>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Logout</button>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-view="live" type="button">Live Dashboard</button>
+        <button class="nav-btn" data-view="history" type="button">Location History</button>
+      </nav>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span class="muted small">Total</span>
+          <strong id="sum-total">0</strong>
+        </div>
+        <div class="summary-card">
+          <span class="muted small">Online</span>
+          <strong id="sum-online" class="text-ok">0</strong>
+        </div>
+        <div class="summary-card">
+          <span class="muted small">Offline</span>
+          <strong id="sum-offline" class="text-muted">0</strong>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Devices</h2>
+        <button id="open-register-device" class="btn btn-primary btn-sm" type="button">+ Add Device</button>
+      </div>
+
+      <div id="device-list" class="device-list"></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="view-title">Live Location</h2>
+          <span id="last-refresh" class="muted small">Not refreshed yet</span>
+        </div>
+        <div class="topbar-actions">
+          <label class="checkbox-inline small">
+            <input id="auto-refresh-toggle" type="checkbox" checked />
+            Auto-refresh (10s)
+          </label>
+          <button id="refresh-now-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <!-- Live Map + Device Details -->
+      <div id="live-panel" class="workspace-grid">
+        <div class="map-container">
+          <div id="map"></div>
+        </div>
+
+        <section id="device-details" class="details-panel">
+          <div class="empty-state">
+            <p class="muted">Select a device from the sidebar or map to view status, location, and settings.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- History Panel (Phase 5) -->
+      <div id="history-panel" class="history-shell hidden">
+        <div class="history-controls">
+          <label class="field inline-field">
+            <span>Device</span>
+            <select id="history-device-select"></select>
+          </label>
+          <label class="field inline-field">
+            <span>Date</span>
+            <input id="history-date-input" type="date" />
+          </label>
+          <button id="history-load-btn" class="btn btn-primary btn-sm" type="button">Load Route</button>
+          <span id="history-summary" class="muted small"></span>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="map-container">
+            <div id="history-map"></div>
+          </div>
+
+          <section class="details-panel">
+            <div class="section-header" style="margin-bottom: 10px;">
+              <h3>Timeline</h3>
+              <div class="pagination-controls">
+                <button id="history-prev-btn" class="btn btn-secondary btn-sm" type="button" disabled>Prev</button>
+                <button id="history-next-btn" class="btn btn-secondary btn-sm" type="button" disabled>Next</button>
+              </div>
+            </div>
+            <div id="history-timeline" class="timeline-list">
+              <p class="muted small">Select a device and date to view location history.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Register Device Modal -->
+  <div id="device-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Register Android Device</h3>
+        <button id="close-device-modal" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <form id="register-device-form" class="stack">
+        <label class="field">
+          <span>Device Name</span>
+          <input id="dev-name" type="text" required placeholder="e.g. Pixel 9 Personal" />
+        </label>
+        <label class="field">
+          <span>Device UUID</span>
+          <input id="dev-uuid" type="text" required placeholder="Unique Android device identifier" />
+        </label>
+        <div class="row-2">
+          <label class="field">
+            <span>Manufacturer</span>
+            <input id="dev-manufacturer" type="text" placeholder="e.g. Google" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="dev-model" type="text" placeholder="e.g. Pixel 9" />
+          </label>
+        </div>
+        <p id="dev-reg-error" class="error-text hidden"></p>
+        <button class="btn btn-primary" type="submit">Register Device</button>
+      </form>
+
+      <div id="dev-token-result" class="token-box hidden">
+        <p class="small"><strong>Device Token (copy now — shown once):</strong></p>
+        <code id="dev-token-value"></code>
+      </div>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
