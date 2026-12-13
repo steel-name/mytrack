@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MYTRACK — Multi-Device Location Dashboard</title>
+  <title>MYTRACKER — Multi-Device Location Dashboard</title>
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -17,20 +17,11 @@
   <section id="auth-view" class="auth-shell">
     <div class="auth-card">
       <div class="brand">
-        <h1>MYTRACK</h1>
+        <h1>MYTRACKER</h1>
         <p>Multi-Device Personal Location Monitoring</p>
       </div>
 
-      <div class="tabs" role="tablist">
-        <button id="tab-login" class="tab active" type="button">Sign In</button>
-        <button id="tab-register" class="tab" type="button">Create Account</button>
-      </div>
-
       <form id="auth-form" class="stack">
-        <label id="name-field" class="field hidden">
-          <span>Full Name</span>
-          <input id="auth-name" type="text" placeholder="Your name" autocomplete="name" />
-        </label>
         <label class="field">
           <span>Email</span>
           <input id="auth-email" type="email" required placeholder="you@example.com" autocomplete="email" />
@@ -41,7 +32,7 @@
         </label>
         <label class="field">
           <span>API Base URL</span>
-          <input id="api-base-url" type="url" required value="https://mytrack-api.mytrack-backend.workers.dev" />
+          <input id="api-base-url" type="url" required value="https://mytrack-api.loktra.workers.dev" />
         </label>
         <p id="auth-error" class="error-text hidden"></p>
         <button id="auth-submit" class="btn btn-primary" type="submit">Sign In</button>
@@ -54,7 +45,7 @@
     <aside class="sidebar">
       <div class="sidebar-header">
         <div>
-          <h1 class="logo">MYTRACK</h1>
+          <h1 class="logo">MYTRACKER</h1>
           <span id="user-email" class="muted small"></span>
         </div>
         <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Logout</button>

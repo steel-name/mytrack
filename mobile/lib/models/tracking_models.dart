@@ -104,12 +104,245 @@ class DeviceSettings {
     this.historyRetentionDays = 30,
   });
 
+  DeviceSettings copyWith({
+    bool? trackingEnabled,
+    int? updateIntervalSeconds,
+    bool? highAccuracy,
+    int? historyRetentionDays,
+  }) {
+    return DeviceSettings(
+      trackingEnabled: trackingEnabled ?? this.trackingEnabled,
+      updateIntervalSeconds: updateIntervalSeconds ?? this.updateIntervalSeconds,
+      highAccuracy: highAccuracy ?? this.highAccuracy,
+      historyRetentionDays: historyRetentionDays ?? this.historyRetentionDays,
+    );
+  }
+
   factory DeviceSettings.fromApiJson(Map<String, dynamic> json) {
     return DeviceSettings(
       trackingEnabled: json['tracking_enabled'] == true,
-      updateIntervalSeconds: (json['update_interval'] as int?) ?? 30,
+      updateIntervalSeconds: (json['update_interval'] as num?)?.toInt() ?? 30,
       highAccuracy: json['high_accuracy'] != false,
-      historyRetentionDays: (json['history_retention_days'] as int?) ?? 30,
+      historyRetentionDays: (json['history_retention_days'] as num?)?.toInt() ?? 30,
+    );
+  }
+}
+
+class UserProfile {
+  final String id;
+  final String name;
+  final String email;
+
+  const UserProfile({
+    required this.id,
+    required this.name,
+    required this.email,
+  });
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    return UserProfile(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      email: json['email'] as String,
+    );
+  }
+}
+
+class AuthResult {
+  final UserProfile user;
+  final String token;
+  final String expiresAt;
+
+  const AuthResult({
+    required this.user,
+    required this.token,
+    required this.expiresAt,
+  });
+
+  factory AuthResult.fromJson(Map<String, dynamic> json) {
+    return AuthResult(
+      user: UserProfile.fromJson(json['user'] as Map<String, dynamic>),
+      token: json['token'] as String,
+      expiresAt: json['expires_at'] as String,
+    );
+  }
+}
+
+class DeviceRegistrationResult {
+  final String deviceId;
+  final String deviceUuid;
+  final String deviceName;
+  final String deviceToken;
+
+  const DeviceRegistrationResult({
+    required this.deviceId,
+    required this.deviceUuid,
+    required this.deviceName,
+    required this.deviceToken,
+  });
+
+  factory DeviceRegistrationResult.fromJson(Map<String, dynamic> json) {
+    final device = json['device'] as Map<String, dynamic>;
+    return DeviceRegistrationResult(
+      deviceId: device['id'] as String,
+      deviceUuid: device['device_uuid'] as String,
+      deviceName: device['device_name'] as String,
+      deviceToken: json['device_token'] as String,
+    );
+  }
+}
+
+class DeviceLocationInfo {
+  final double latitude;
+  final double longitude;
+  final double? accuracy;
+  final double? altitude;
+  final double? speed;
+  final double? heading;
+  final String recordedAt;
+  final String receivedAt;
+  final bool isStale;
+
+  const DeviceLocationInfo({
+    required this.latitude,
+    required this.longitude,
+    this.accuracy,
+    this.altitude,
+    this.speed,
+    this.heading,
+    required this.recordedAt,
+    required this.receivedAt,
+    this.isStale = false,
+  });
+
+  factory DeviceLocationInfo.fromJson(Map<String, dynamic> json) {
+    return DeviceLocationInfo(
+      latitude: (json['latitude'] as num).toDouble(),
+      longitude: (json['longitude'] as num).toDouble(),
+      accuracy: (json['accuracy'] as num?)?.toDouble(),
+      altitude: (json['altitude'] as num?)?.toDouble(),
+      speed: (json['speed'] as num?)?.toDouble(),
+      heading: (json['heading'] as num?)?.toDouble(),
+      recordedAt: json['recorded_at'] as String,
+      receivedAt: json['received_at'] as String,
+      isStale: json['is_stale'] == true,
+    );
+  }
+}
+
+class DeviceStatusInfo {
+  final int? batteryLevel;
+  final bool? isCharging;
+  final bool? internetConnected;
+  final bool? gpsEnabled;
+  final String recordedAt;
+  final String receivedAt;
+  final bool isStale;
+
+  const DeviceStatusInfo({
+    this.batteryLevel,
+    this.isCharging,
+    this.internetConnected,
+    this.gpsEnabled,
+    required this.recordedAt,
+    required this.receivedAt,
+    this.isStale = false,
+  });
+
+  factory DeviceStatusInfo.fromJson(Map<String, dynamic> json) {
+    return DeviceStatusInfo(
+      batteryLevel: (json['battery_level'] as num?)?.toInt(),
+      isCharging: json['is_charging'] as bool?,
+      internetConnected: json['internet_connected'] as bool?,
+      gpsEnabled: json['gps_enabled'] as bool?,
+      recordedAt: json['recorded_at'] as String,
+      receivedAt: json['received_at'] as String,
+      isStale: json['is_stale'] == true,
+    );
+  }
+}
+
+class TrackedDeviceOverview {
+  final String id;
+  final String deviceUuid;
+  final String deviceName;
+  final String? manufacturer;
+  final String platform;
+  final String? model;
+  final String status;
+  final bool isOnline;
+  final String registeredAt;
+  final String? lastSeenAt;
+  final DeviceLocationInfo? latestLocation;
+  final DeviceStatusInfo? latestStatus;
+  final DeviceSettings settings;
+
+  const TrackedDeviceOverview({
+    required this.id,
+    required this.deviceUuid,
+    required this.deviceName,
+    this.manufacturer,
+    required this.platform,
+    this.model,
+    required this.status,
+    required this.isOnline,
+    required this.registeredAt,
+    this.lastSeenAt,
+    this.latestLocation,
+    this.latestStatus,
+    this.settings = const DeviceSettings(),
+  });
+
+  factory TrackedDeviceOverview.fromJson(Map<String, dynamic> json) {
+    return TrackedDeviceOverview(
+      id: json['id'] as String,
+      deviceUuid: json['device_uuid'] as String,
+      deviceName: json['device_name'] as String,
+      manufacturer: json['manufacturer'] as String?,
+      platform: (json['platform'] as String?) ?? 'android',
+      model: json['model'] as String?,
+      status: (json['status'] as String?) ?? 'active',
+      isOnline: json['is_online'] == true,
+      registeredAt: json['registered_at'] as String,
+      lastSeenAt: json['last_seen_at'] as String?,
+      latestLocation: json['latest_location'] != null
+          ? DeviceLocationInfo.fromJson(json['latest_location'] as Map<String, dynamic>)
+          : null,
+      latestStatus: json['latest_status'] != null
+          ? DeviceStatusInfo.fromJson(json['latest_status'] as Map<String, dynamic>)
+          : null,
+      settings: json['settings'] != null
+          ? DeviceSettings.fromApiJson(json['settings'] as Map<String, dynamic>)
+          : const DeviceSettings(),
+    );
+  }
+}
+
+class LocationHistoryPoint {
+  final String id;
+  final double latitude;
+  final double longitude;
+  final double? accuracy;
+  final double? speed;
+  final String recordedAt;
+
+  const LocationHistoryPoint({
+    required this.id,
+    required this.latitude,
+    required this.longitude,
+    this.accuracy,
+    this.speed,
+    required this.recordedAt,
+  });
+
+  factory LocationHistoryPoint.fromJson(Map<String, dynamic> json) {
+    return LocationHistoryPoint(
+      id: json['id'] as String,
+      latitude: (json['latitude'] as num).toDouble(),
+      longitude: (json['longitude'] as num).toDouble(),
+      accuracy: (json['accuracy'] as num?)?.toDouble(),
+      speed: (json['speed'] as num?)?.toDouble(),
+      recordedAt: json['recorded_at'] as String,
     );
   }
 }

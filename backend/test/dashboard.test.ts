@@ -26,7 +26,7 @@ async function jsonRequest(
 
 describe("Phase 4: Dashboard Overview & Live Location", () => {
   it("Test 6 & FR-04/FR-05: returns device overview with latest location, status, and staleness", async () => {
-    const env: Env = { DB: createTestD1() };
+    const env: Env = { DB: createTestD1(), ALLOW_PUBLIC_REGISTRATION: "true" };
 
     const reg = await jsonRequest(env, "/api/auth/register", "POST", {
       name: "Dash User",

@@ -28,7 +28,7 @@ async function jsonRequest(
 }
 
 async function setupUserAndDevice() {
-  const env: Env = { DB: createTestD1() };
+  const env: Env = { DB: createTestD1(), ALLOW_PUBLIC_REGISTRATION: "true" };
   const userRes = await jsonRequest(env, "/api/auth/register", "POST", {
     name: "Owner",
     email: "owner@example.com",

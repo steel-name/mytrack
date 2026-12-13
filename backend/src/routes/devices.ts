@@ -20,6 +20,32 @@ export async function handleRegisterDevice(request: Request, env: Env): Promise<
   const auth = await authenticateUser(request, env);
   if (!auth.ok) return auth.response;
 
+  return enrollDeviceForUserId(request, env, auth.user.id);
+}
+
+export async function handleEnrollDevice(request: Request, env: Env): Promise<Response> {
+  let owner: { id: string } | null = null;
+  if (env.OWNER_EMAIL && env.OWNER_EMAIL.trim().length > 0) {
+    owner = await env.DB.prepare("SELECT id FROM users WHERE email = ?")
+      .bind(env.OWNER_EMAIL.trim().toLowerCase())
+      .first<{ id: string }>();
+  } else {
+    owner = await env.DB.prepare("SELECT id FROM users ORDER BY created_at ASC LIMIT 1").first<{ id: string }>();
+  }
+
+  if (!owner) {
+    return errorResponse(
+      "No owner account provisioned yet. Add a user first.",
+      404,
+      "OWNER_NOT_FOUND",
+    );
+  }
+
+  return enrollDeviceForUserId(request, env, owner.id);
+}
+
+async function enrollDeviceForUserId(request: Request, env: Env, userId: string): Promise<Response> {
+
   const parsed = await parseJsonBody(request);
   if (!parsed.ok) return parsed.response;
 
@@ -62,7 +88,7 @@ export async function handleRegisterDevice(request: Request, env: Env): Promise<
        VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, NULL)`,
     ).bind(
       deviceId,
-      auth.user.id,
+      userId,
       device_uuid.trim(),
       device_name.trim(),
       cleanManufacturer,
@@ -84,7 +110,7 @@ export async function handleRegisterDevice(request: Request, env: Env): Promise<
     {
       device: {
         id: deviceId,
-        user_id: auth.user.id,
+        user_id: userId,
         device_uuid: device_uuid.trim(),
         device_name: device_name.trim(),
         manufacturer: cleanManufacturer,

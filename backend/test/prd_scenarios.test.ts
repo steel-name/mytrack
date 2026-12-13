@@ -34,7 +34,7 @@ describe("Phase 6: Multi-Device & Security Verification", () => {
   });
 
   it("supports multi-device tracking for one owner without cross-contamination", async () => {
-    const env: Env = { DB: createTestD1() };
+    const env: Env = { DB: createTestD1(), ALLOW_PUBLIC_REGISTRATION: "true" };
 
     const reg = await jsonRequest(env, "/api/auth/register", "POST", {
       name: "Fleet Owner",
@@ -87,7 +87,7 @@ describe("Phase 6: Multi-Device & Security Verification", () => {
   });
 
   it("rejects invalid coordinates and enforces auth rate limiting (429)", async () => {
-    const env: Env = { DB: createTestD1() };
+    const env: Env = { DB: createTestD1(), ALLOW_PUBLIC_REGISTRATION: "true" };
 
     const reg = await jsonRequest(env, "/api/auth/register", "POST", {
       name: "Sec User",

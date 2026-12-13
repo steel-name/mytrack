@@ -32,6 +32,14 @@ async function createSession(env: Env, userId: string): Promise<{ token: string;
 }
 
 export async function handleRegister(request: Request, env: Env): Promise<Response> {
+  if (env.ALLOW_PUBLIC_REGISTRATION !== "true") {
+    return errorResponse(
+      "Public registration is disabled. Accounts are provisioned manually.",
+      403,
+      "REGISTRATION_DISABLED",
+    );
+  }
+
   const parsed = await parseJsonBody(request);
   if (!parsed.ok) return parsed.response;
 

@@ -4,7 +4,7 @@ import type { Env } from "../src/types";
 import { createTestD1 } from "./helpers/d1-sqlite";
 
 function createEnv(): Env {
-  return { DB: createTestD1() };
+  return { DB: createTestD1(), ALLOW_PUBLIC_REGISTRATION: "true" };
 }
 
 async function jsonRequest(
@@ -32,6 +32,17 @@ async function jsonRequest(
 }
 
 describe("Phase 2: Authentication & Device Registration", () => {
+  it("Rejects public registration when ALLOW_PUBLIC_REGISTRATION is not enabled", async () => {
+    const prodEnv: Env = { DB: createTestD1() };
+    const reg = await jsonRequest(prodEnv, "/api/auth/register", "POST", {
+      name: "Public User",
+      email: "public@example.com",
+      password: "Password123!",
+    });
+    expect(reg.status).toBe(403);
+    expect(reg.data.code).toBe("REGISTRATION_DISABLED");
+  });
+
   it("Test 1 & 2 & 3: registers user, logs in with valid credentials, rejects wrong password", async () => {
     const env = createEnv();
 

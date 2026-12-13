@@ -1,7 +1,6 @@
 import { ApiClient } from "./api.js";
 
 const api = new ApiClient();
-let authMode = "login";
 let map = null;
 let markersLayer = null;
 let historyMap = null;
@@ -15,11 +14,7 @@ let refreshTimer = null;
 // DOM elements
 const authView = document.getElementById("auth-view");
 const appView = document.getElementById("app-view");
-const tabLogin = document.getElementById("tab-login");
-const tabRegister = document.getElementById("tab-register");
-const nameField = document.getElementById("name-field");
 const authForm = document.getElementById("auth-form");
-const authSubmit = document.getElementById("auth-submit");
 const authError = document.getElementById("auth-error");
 const apiBaseInput = document.getElementById("api-base-url");
 
@@ -73,33 +68,17 @@ function initMap() {
   markersLayer = L.layerGroup().addTo(map);
 }
 
-function setAuthMode(mode) {
-  authMode = mode;
-  tabLogin.classList.toggle("active", mode === "login");
-  tabRegister.classList.toggle("active", mode === "register");
-  nameField.classList.toggle("hidden", mode === "login");
-  authSubmit.textContent = mode === "login" ? "Sign In" : "Create Account";
-  authError.classList.add("hidden");
-}
-
-tabLogin.addEventListener("click", () => setAuthMode("login"));
-tabRegister.addEventListener("click", () => setAuthMode("register"));
-
 authForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   authError.classList.add("hidden");
   const baseUrl = apiBaseInput.value.trim();
   const email = document.getElementById("auth-email").value.trim();
   const password = document.getElementById("auth-password").value;
-  const name = document.getElementById("auth-name").value.trim();
 
   api.setConfig(baseUrl, "");
 
   try {
-    const res =
-      authMode === "login"
-        ? await api.login(email, password)
-        : await api.register(name, email, password);
+    const res = await api.login(email, password);
 
     api.setConfig(baseUrl, res.token);
     await enterDashboard(res.user);

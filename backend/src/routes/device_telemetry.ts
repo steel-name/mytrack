@@ -1,5 +1,5 @@
 import { errorResponse, jsonResponse, parseJsonBody } from "../lib/http";
-import { authenticateDevice, authenticateUser } from "../middleware/auth";
+import { authenticateActor, authenticateDevice, authenticateUser } from "../middleware/auth";
 import type { Env } from "../types";
 
 interface DeviceSettingsRow {
@@ -109,11 +109,11 @@ export async function handleUpdateDeviceSettings(
   env: Env,
   deviceId: string,
 ): Promise<Response> {
-  const auth = await authenticateUser(request, env);
+  const auth = await authenticateActor(request, env);
   if (!auth.ok) return auth.response;
 
   const owned = await env.DB.prepare("SELECT id FROM devices WHERE id = ? AND user_id = ?")
-    .bind(deviceId, auth.user.id)
+    .bind(deviceId, auth.userId)
     .first<{ id: string }>();
 
   if (!owned) {
@@ -245,11 +245,11 @@ export async function handleStartSession(request: Request, env: Env, deviceId: s
 }
 
 export async function handleStopSession(request: Request, env: Env, deviceId: string): Promise<Response> {
-  const auth = await authenticateUser(request, env);
+  const auth = await authenticateActor(request, env);
   if (!auth.ok) return auth.response;
 
   const owned = await env.DB.prepare("SELECT id FROM devices WHERE id = ? AND user_id = ?")
-    .bind(deviceId, auth.user.id)
+    .bind(deviceId, auth.userId)
     .first<{ id: string }>();
 
   if (!owned) {

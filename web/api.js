@@ -1,6 +1,6 @@
 export class ApiClient {
   constructor() {
-    this.baseUrl = localStorage.getItem("mytrack_api_url") || "https://mytrack-api.mytrack-backend.workers.dev";
+    this.baseUrl = localStorage.getItem("mytrack_api_url") || "https://mytrack-api.loktra.workers.dev";
     this.token = localStorage.getItem("mytrack_user_token") || "";
   }
 
@@ -44,13 +44,6 @@ export class ApiClient {
     return this.request("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
-    });
-  }
-
-  register(name, email, password) {
-    return this.request("/api/auth/register", {
-      method: "POST",
-      body: JSON.stringify({ name, email, password }),
     });
   }
 

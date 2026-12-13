@@ -113,3 +113,23 @@ export async function authenticateDevice(
     },
   };
 }
+
+export async function authenticateActor(
+  request: Request,
+  env: Env,
+): Promise<{ ok: true; userId: string; deviceId?: string } | { ok: false; response: Response }> {
+  const token = extractBearerToken(request);
+  if (!token) {
+    return { ok: false, response: errorResponse("Missing authorization token", 401, "UNAUTHORIZED") };
+  }
+
+  if (token.startsWith("myt_dev_")) {
+    const devAuth = await authenticateDevice(request, env);
+    if (!devAuth.ok) return devAuth;
+    return { ok: true, userId: devAuth.device.userId, deviceId: devAuth.device.id };
+  }
+
+  const usrAuth = await authenticateUser(request, env);
+  if (!usrAuth.ok) return usrAuth;
+  return { ok: true, userId: usrAuth.user.id };
+}

@@ -1,5 +1,5 @@
 import { errorResponse, jsonResponse } from "../lib/http";
-import { authenticateUser } from "../middleware/auth";
+import { authenticateActor } from "../middleware/auth";
 import type { Env } from "../types";
 
 interface HistoryPointRow {
@@ -24,11 +24,11 @@ export async function handleDeviceHistory(
   env: Env,
   deviceId: string,
 ): Promise<Response> {
-  const auth = await authenticateUser(request, env);
+  const auth = await authenticateActor(request, env);
   if (!auth.ok) return auth.response;
 
   const owned = await env.DB.prepare("SELECT id FROM devices WHERE id = ? AND user_id = ?")
-    .bind(deviceId, auth.user.id)
+    .bind(deviceId, auth.userId)
     .first<{ id: string }>();
 
   if (!owned) {

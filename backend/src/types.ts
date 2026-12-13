@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  ALLOW_PUBLIC_REGISTRATION?: string;
+  OWNER_EMAIL?: string;
 }
 
 export interface AuthenticatedUser {

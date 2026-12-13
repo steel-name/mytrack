@@ -1,5 +1,5 @@
 import { errorResponse, jsonResponse } from "../lib/http";
-import { authenticateUser } from "../middleware/auth";
+import { authenticateActor } from "../middleware/auth";
 import type { Env } from "../types";
 
 interface DeviceWithSettingsRow {
@@ -118,7 +118,7 @@ async function buildDeviceOverview(env: Env, row: DeviceWithSettingsRow, nowMs: 
 }
 
 export async function handleDashboardOverview(request: Request, env: Env): Promise<Response> {
-  const auth = await authenticateUser(request, env);
+  const auth = await authenticateActor(request, env);
   if (!auth.ok) return auth.response;
 
   const result = await env.DB.prepare(
@@ -132,7 +132,7 @@ export async function handleDashboardOverview(request: Request, env: Env): Promi
      WHERE d.user_id = ?
      ORDER BY d.registered_at DESC`,
   )
-    .bind(auth.user.id)
+    .bind(auth.userId)
     .all<DeviceWithSettingsRow>();
 
   const nowMs = Date.now();
@@ -159,7 +159,7 @@ export async function handleDeviceOverview(
   env: Env,
   deviceId: string,
 ): Promise<Response> {
-  const auth = await authenticateUser(request, env);
+  const auth = await authenticateActor(request, env);
   if (!auth.ok) return auth.response;
 
   const row = await env.DB.prepare(
@@ -172,7 +172,7 @@ export async function handleDeviceOverview(
      LEFT JOIN device_settings s ON s.device_id = d.id
      WHERE d.id = ? AND d.user_id = ?`,
   )
-    .bind(deviceId, auth.user.id)
+    .bind(deviceId, auth.userId)
     .first<DeviceWithSettingsRow>();
 
   if (!row) {

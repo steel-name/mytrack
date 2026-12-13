@@ -26,7 +26,7 @@ async function jsonRequest(
 
 describe("Phase 5: Location History", () => {
   it("FR-06 & NFR-01: filters by date, orders chronologically by recorded_at, paginates, and isolates users", async () => {
-    const env: Env = { DB: createTestD1() };
+    const env: Env = { DB: createTestD1(), ALLOW_PUBLIC_REGISTRATION: "true" };
 
     const owner = await jsonRequest(env, "/api/auth/register", "POST", {
       name: "History Owner",

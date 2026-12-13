@@ -4,6 +4,7 @@ import { handleGetMe, handleLogin, handleLogout, handleRegister } from "./routes
 import {
   handleDeleteDevice,
   handleDeviceMe,
+  handleEnrollDevice,
   handleGetDevice,
   handleListDevices,
   handleRegisterDevice,
@@ -129,6 +130,9 @@ export default {
     // Device Registration & Management (Phase 2)
     if (method === "POST" && pathname === "/api/devices") {
       return handleRegisterDevice(request, env);
+    }
+    if (method === "POST" && pathname === "/api/device/enroll") {
+      return handleEnrollDevice(request, env);
     }
     if (method === "GET" && pathname === "/api/devices") {
       return handleListDevices(request, env);
